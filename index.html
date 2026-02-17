@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional YouTube Downloader</title>
+    <link rel="icon" href="/favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF0000',
+                        dark: '#0F0F0F',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                    },
+                    backdropBlur: {
+                        xs: '2px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+        }
+
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #ff4d4d, #f9cb28);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .monitor-glow {
+            box-shadow: 0 0 50px -10px rgba(255, 0, 0, 0.15);
+        }
+    </style>
+</head>
+
+<body class="text-white min-h-screen flex flex-col items-center justify-center p-4 selection:bg-red-500/30">
+
+    <!-- Navbar -->
+    <nav class="absolute top-0 w-full p-6 flex justify-between items-center max-w-7xl mx-auto">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center shadow-lg shadow-red-600/20">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+                </svg>
+            </div>
+            <span class="font-bold text-xl tracking-tight">Downloader <span class="text-red-500">Pro</span></span>
+        </div>
+       
+<div class="text-xs text-gray-500 font-mono">v2.0.0</div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-3xl flex flex-col items-center gap-8 relative z-10">
+
+        <!-- Header -->
+        <div class="text-center space-y-4">
+            <h1 class="text-5xl md:text-6xl font-black tracking-tight monitor-glow">
+                Download <span class="gradient-text">Anything</span>
+            </h1>
+            <p class="text-gray-400 text-lg max-w-xl mx-auto">
+                Paste a YouTube link and get high-quality video or audio instantly. No ads, no limits.
+            </p>
+        </div>
+
+        <!-- Input Area -->
+        <div class="w-full relative group">
+            <div
+                class="absolute -inset-1 bg-gradient-to-r from-red-600 to-orange-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-500">
+            </div>
+            <div class="relative glass-panel rounded-2xl p-2 flex items-center gap-2">
+                <div class="pl-4 text-gray-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1">
+                        </path>
+                    </svg>
+                </div>
+                <input type="text" id="urlInput"
+                    class="w-full bg-transparent border-none text-white text-lg p-4 focus:ring-0 placeholder-gray-600"
+                    placeholder="Paste YouTube URL here..." autocomplete="off">
+                <button id="fetchBtn"
+                    class="bg-white text-black font-bold py-3 px-6 rounded-xl hover:bg-gray-200 transition-colors">
+                    Analyze
+                </button>
+            </div>
+        </div>
+
+        <!-- Info/Result Card (Hidden by default) -->
+        <div id="resultCard"
+            class="w-full glass-panel rounded-2xl p-6 hidden animate-fade-in transition-all duration-300 transform scale-95 opacity-0">
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Thumbnail -->
+                <div class="md:w-1/3 relative rounded-xl overflow-hidden shadow-2xl group">
+                    <img id="thumbnail" src=""
+                        class="w-full h-full object-cover transform group-hover:scale-105 transition duration-500">
+                    <div class="absolute bottom-2 right-2 bg-black/80 px-2 py-1 text-xs rounded font-mono"
+                        id="duration">00:00</div>
+                </div>
+
+                <!-- Metadata & Options -->
+                <div class="md:w-2/3 flex flex-col justify-between gap-4">
+                    <div>
+                        <h2 id="videoTitle" class="text-xl font-bold leading-tight mb-2 line-clamp-2">Title Goes Here
+                        </h2>
+                        <div class="flex items-center gap-4 text-sm text-gray-400">
+                            <span class="flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                                    </path>
+                                </svg> <span id="views">0</span> views</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="space-y-4 pt-4 border-t border-white/5">
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Type Selection -->
+                            <div>
+                                <label class="block text-xs uppercase text-gray-500 font-bold mb-2">Format</label>
+                                <div class="flex bg-black/20 rounded-lg p-1">
+                                    <button
+                                        class="flex-1 py-2 rounded-md text-sm font-medium transition-all bg-white/10 text-white"
+                                        id="btnVideo" onclick="setType('video')">Video</button>
+                                    <button
+                                        class="flex-1 py-2 rounded-md text-sm font-medium transition-all text-gray-400 hover:text-white"
+                                        id="btnAudio" onclick="setType('audio')">Audio</button>
+                                </div>
+                            </div>
+
+                            <!-- Quality Selection -->
+                            <div>
+                                <label class="block text-xs uppercase text-gray-500 font-bold mb-2">Quality</label>
+                                <select id="qualitySelect"
+                                    class="w-full bg-black/20 border border-white/10 rounded-lg py-2 px-3 text-sm focus:ring-1 focus:ring-red-500 outline-none">
+                                    <option value="best">Best Available</option>
+                                    <option value="1080p">1080p HD</option>
+                                    <option value="720p">720p HD</option>
+                                    <option value="480p">480p SD</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button id="downloadBtn"
+                            class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-red-600/30 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Download Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress/Status Area -->
+            <div id="statusArea" class="mt-4 hidden">
+                <div class="w-full bg-gray-700 rounded-full h-2.5 dark:bg-gray-700 overflow-hidden">
+                    <div id="progressBar" class="bg-red-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="statusText" class="text-xs text-center mt-2 text-gray-400 animate-pulse">Starting download...</p>
+            </div>
+        </div>
+ <div class="text-xs text-gray-300">Made by goma</div>
+    </main>
+
+    <!-- Background Elements -->
+    <div class="fixed top-0 left-0 w-full h-full -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-red-600/10 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/5 rounded-full blur-[100px]"></div>
+    </div>
+
+    <script>
+        let currentType = 'video';
+
+        function setType(type) {
+            currentType = type;
+            const btnVideo = document.getElementById('btnVideo');
+            const btnAudio = document.getElementById('btnAudio');
+            const qualitySelect = document.getElementById('qualitySelect');
+
+            if (type === 'video') {
+                btnVideo.classList.add('bg-white/10', 'text-white');
+                btnVideo.classList.remove('text-gray-400');
+                btnAudio.classList.remove('bg-white/10', 'text-white');
+                btnAudio.classList.add('text-gray-400');
+                qualitySelect.disabled = false;
+                qualitySelect.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                btnAudio.classList.add('bg-white/10', 'text-white');
+                btnAudio.classList.remove('text-gray-400');
+                btnVideo.classList.remove('bg-white/10', 'text-white');
+                btnVideo.classList.add('text-gray-400');
+                qualitySelect.disabled = true;
+                qualitySelect.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // Fetch Metadata
+        document.getElementById('fetchBtn').addEventListener('click', async () => {
+            const url = document.getElementById('urlInput').value;
+            const btn = document.getElementById('fetchBtn');
+            if (!url) return;
+
+            btn.textContent = '...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    // Populate basic info
+                    document.getElementById('thumbnail').src = data.thumbnail;
+                    document.getElementById('videoTitle').textContent = data.title;
+                    document.getElementById('duration').textContent = data.duration;
+                    document.getElementById('views').textContent = formatNumber(data.views);
+
+                    // Show card
+                    const card = document.getElementById('resultCard');
+                    card.classList.remove('hidden');
+                    // Small timeout to allow display:block to apply before animation
+                    setTimeout(() => {
+                        card.classList.remove('opacity-0', 'scale-95');
+                        card.classList.add('opacity-100', 'scale-100');
+                    }, 10);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (e) {
+                alert('Failed to fetch video info');
+            } finally {
+                btn.textContent = 'Analyze';
+                btn.disabled = false;
+            }
+        });
+
+        // Download
+        document.getElementById('downloadBtn').addEventListener('click', async () => {
+            const url = document.getElementById('urlInput').value;
+            const statusArea = document.getElementById('statusArea');
+            const progressBar = document.getElementById('progressBar');
+            const statusText = document.getElementById('statusText');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            statusArea.classList.remove('hidden');
+            progressBar.style.width = '10%';
+            statusText.textContent = "Initializing download...";
+            downloadBtn.disabled = true;
+            downloadBtn.classList.add('opacity-50');
+
+            // Simulate progress for UX (since we don't have real-time websocket progress yet)
+            let progress = 10;
+            const interval = setInterval(() => {
+                if (progress < 90) {
+                    progress += Math.random() * 10;
+                    progressBar.style.width = progress + '%';
+                }
+            }, 800);
+
+            const formData = new FormData();
+            formData.append('url', url);
+            formData.append('type', currentType);
+            formData.append('quality', document.getElementById('qualitySelect').value);
+
+            try {
+                const res = await fetch('/download', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (data.status === 'queued' && data.job_id) {
+                    statusText.textContent = 'Queued. Waiting for worker...';
+
+                    // Poll job status
+                    const jobId = data.job_id;
+                    const pollInterval = setInterval(async () => {
+                        try {
+                            const sres = await fetch(`/status/${jobId}`);
+                            const status = await sres.json();
+
+                            if (!status || status.status === 'not_found') {
+                                statusText.textContent = 'Error: job not found';
+                                progressBar.classList.add('bg-red-500');
+                                clearInterval(pollInterval);
+                                downloadBtn.disabled = false;
+                                downloadBtn.classList.remove('opacity-50');
+                                return;
+                            }
+
+                            if (status.status === 'downloading') {
+                                const p = Math.min(Math.max(Number(status.progress) || 0, 0), 100);
+                                progressBar.style.width = p + '%';
+                                statusText.textContent = `Downloading: ${p.toFixed(1)}% - ${status.speed || ''} - ETA ${status.eta || ''}`;
+                            } else if (status.status === 'processing') {
+                                progressBar.style.width = '95%';
+                                statusText.textContent = status.current_task || 'Processing...';
+                            } else if (status.status === 'completed') {
+                                clearInterval(pollInterval);
+                                progressBar.style.width = '100%';
+                                progressBar.classList.add('bg-green-500');
+                                statusText.textContent = 'Complete — preparing download...';
+
+                                // Trigger browser download
+                                const a = document.createElement('a');
+                                a.href = `/files/${encodeURIComponent(status.filename)}`;
+                                a.download = status.filename;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+
+                                downloadBtn.disabled = false;
+                                downloadBtn.classList.remove('opacity-50');
+                            } else if (status.status === 'error') {
+                                clearInterval(pollInterval);
+                                statusText.textContent = 'Error: ' + (status.error || 'Unknown');
+                                progressBar.classList.add('bg-red-500');
+                                downloadBtn.disabled = false;
+                                downloadBtn.classList.remove('opacity-50');
+                            }
+                        } catch (err) {
+                            clearInterval(pollInterval);
+                            statusText.textContent = 'Network error while polling status.';
+                            progressBar.classList.add('bg-red-500');
+                            downloadBtn.disabled = false;
+                            downloadBtn.classList.remove('opacity-50');
+                        }
+                    }, 1000);
+
+                } else {
+                    clearInterval(interval);
+                    statusText.textContent = 'Error: ' + (data.message || JSON.stringify(data));
+                    progressBar.classList.add('bg-red-500');
+                    downloadBtn.disabled = false;
+                    downloadBtn.classList.remove('opacity-50');
+                }
+            } catch (e) {
+                clearInterval(interval);
+                statusText.textContent = "Network Error.";
+                downloadBtn.disabled = false;
+                downloadBtn.classList.remove('opacity-50');
+            }
+        });
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('en-US', { notation: "compact", compactDisplay: "short" }).format(num);
+        }
+    </script>
+</body>
+
+</html>
